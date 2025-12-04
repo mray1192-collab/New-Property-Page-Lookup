@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Property Checker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    input { width: 100%; padding: 12px; font-size: 16px; margin-bottom: 10px; }
+    button { width: 100%; padding: 14px; font-size: 18px; background: #333; color: #fff; border: none; }
+    #result { margin-top: 20px; font-size: 20px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>Check Property Availability</h2>
+
+  <input id="name" placeholder="e.g. Whiskey Ridge Tract 85">
+
+  <button onclick="checkProp()">CHECK</button>
+
+  <div id="result"></div>
+
+  <script>
+    async function checkProp() {
+      const name = document.getElementById("name").value.trim();
+      if (!name) {
+        alert("Enter a property name.");
+        return;
+      }
+
+      document.getElementById("result").textContent = "Checking...";
+
+      const resp = await fetch("https://black-silence-21a2.mray1192.workers.dev/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name })
+      });
+
+      const data = await resp.json();
+
+      if (data.error) {
+        document.getElementById("result").textContent = "Error.";
+        return;
+      }
+
+      let color = "#000";
+      if (data.status === "FOR SALE") color = "green";
+      if (data.status === "SOLD") color = "red";
+      if (data.status === "PENDING") color = "orange";
+
+      document.getElementById("result").innerHTML = `
+        <span style="color:${color}">
+          ${data.status}
+        </span><br>
+        <small><a href="${data.url}" target="_blank">${data.url}</a></small>
+      `;
+    }
+  </script>
+</body>
+</html>
+
